@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build flagent.jar (with shaded OW2 ASM 9), generate fpsvoid world,
+# Build fpsagent.jar (with shaded OW2 ASM 9), generate fpsvoid world,
 # extract standalone OptiFine jar-mod (if present), and verify patched bytecode.
 set -euo pipefail
 
@@ -8,7 +8,7 @@ BUILD_DIR="$ROOT_DIR/build"
 CLASSES_DIR="$BUILD_DIR/classes"
 SHADE_DIR="$BUILD_DIR/shade"
 LIBS_DIR="$BUILD_DIR/libs"
-AGENT_JAR="$BUILD_DIR/flagent.jar"
+AGENT_JAR="$BUILD_DIR/fpsagent.jar"
 
 mkdir -p "$CLASSES_DIR" "$SHADE_DIR" "$LIBS_DIR"
 
@@ -60,17 +60,17 @@ fi
 echo "[build] Using javac: $JAVAC_VER"
 echo "[build] Using OW2 ASM $ASM_VERSION: $ASM_JAR"
 
-# --- Compile flagent sources to Java 8 bytecode (compatible with Java 8 through Java 25+) ---
+# --- Compile fpsagent sources to Java 8 bytecode (compatible with Java 8 through Java 25+) ---
 rm -rf "$CLASSES_DIR"/* "$SHADE_DIR"/*
 CP="$ASM_JAR:$ASM_TREE_JAR:$ASM_UTIL_JAR:$ASM_ANALYSIS_JAR"
 
 if echo "$JAVAC_VER" | grep -qE '1\.8\.'; then
-    "$JAVAC_BIN" -source 8 -target 8 -cp "$CP" -d "$CLASSES_DIR" "$ROOT_DIR"/agent/src/flagent/*.java
+    "$JAVAC_BIN" -source 8 -target 8 -cp "$CP" -d "$CLASSES_DIR" "$ROOT_DIR"/agent/src/fpsagent/*.java
 else
-    "$JAVAC_BIN" --release 8 -cp "$CP" -d "$CLASSES_DIR" "$ROOT_DIR"/agent/src/flagent/*.java
+    "$JAVAC_BIN" --release 8 -cp "$CP" -d "$CLASSES_DIR" "$ROOT_DIR"/agent/src/fpsagent/*.java
 fi
 
-# --- Assemble self-contained shaded flagent.jar ---
+# --- Assemble self-contained shaded fpsagent.jar ---
 (
     cd "$SHADE_DIR"
     "$JAR_BIN" xf "$ASM_JAR"
@@ -78,19 +78,19 @@ fi
     rm -rf META-INF module-info.class
 )
 cp -r "$CLASSES_DIR"/* "$SHADE_DIR"/
-rm -f "$SHADE_DIR/flagent/BytecodeVerifyTool.class"
+rm -f "$SHADE_DIR/fpsagent/BytecodeVerifyTool.class"
 
 cat > "$BUILD_DIR/MANIFEST.MF" <<'EOF'
 Manifest-Version: 1.0
-Premain-Class: flagent.FlagentMain
+Premain-Class: fpsagent.FpsAgentMain
 Can-Redefine-Classes: false
 Can-Retransform-Classes: false
 EOF
 
 "$JAR_BIN" cfm "$AGENT_JAR" "$BUILD_DIR/MANIFEST.MF" -C "$SHADE_DIR" .
 mkdir -p "$ROOT_DIR/releases"
-cp "$AGENT_JAR" "$ROOT_DIR/releases/flagent.jar"
-echo "[build] Built $AGENT_JAR ($(du -h "$AGENT_JAR" | cut -f1)) and updated releases/flagent.jar"
+cp "$AGENT_JAR" "$ROOT_DIR/releases/fpsagent.jar"
+echo "[build] Built $AGENT_JAR ($(du -h "$AGENT_JAR" | cut -f1)) and updated releases/fpsagent.jar"
 
 # --- Build tiny libjawt.so Java 17/21/25 compatibility shim for LWJGL 2 (if gcc is present) ---
 if command -v gcc >/dev/null 2>&1; then
@@ -145,7 +145,7 @@ PYEOF
         "$PRISM_LIBS/org/lwjgl/lwjgl/lwjgl_util/2.9.4-nightly-20150209/lwjgl_util-2.9.4-nightly-20150209.jar"; do
         [[ -f "$lj" ]] && VERIFY_JARS+=("$lj")
     done
-    "$JAVA_BIN" -cp "$CLASSES_DIR:$CP" flagent.BytecodeVerifyTool "${VERIFY_JARS[@]}"
+    "$JAVA_BIN" -cp "$CLASSES_DIR:$CP" fpsagent.BytecodeVerifyTool "${VERIFY_JARS[@]}"
 else
     echo "[build] Skipping offline Minecraft 1.12.2 verification (merged jar or Prism metadata not found locally)."
 fi

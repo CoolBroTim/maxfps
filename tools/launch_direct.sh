@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# Launch plain Vanilla Minecraft 1.12.2 + extracted OptiFine HD U G5 + flagent.jar
+# Launch plain Vanilla Minecraft 1.12.2 + extracted OptiFine HD U G5 + fpsagent.jar
 # directly on Java 25 (zero mod loader, zero launcher overhead).
 #
 # Examples:
 #   ./tools/launch_direct.sh
-#   ./tools/launch_direct.sh -Dflagent.autoWorld=fpsvoid -Dflagent.autoF1=true -Dflagent.lockLookUp=true
-#   ./tools/launch_direct.sh -Dflagent.handShown=false -Dflagent.autoF3=true
-#   ./tools/launch_direct.sh -Dflagent.all=false   # Vanilla baseline (all 11 patches OFF)
+#   ./tools/launch_direct.sh -Dfpsagent.autoWorld=fpsvoid -Dfpsagent.autoF1=true -Dfpsagent.lockLookUp=true
+#   ./tools/launch_direct.sh -Dfpsagent.handShown=false -Dfpsagent.autoF3=true
+#   ./tools/launch_direct.sh -Dfpsagent.all=false   # Vanilla baseline (all 11 patches OFF)
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
-AGENT_JAR="$BUILD_DIR/flagent.jar"
+AGENT_JAR="$BUILD_DIR/fpsagent.jar"
 MERGED_JAR="$BUILD_DIR/minecraft-1.12.2-optifine-merged.jar"
 GAME_DIR="${MAXFPS_GAME_DIR:-$BUILD_DIR/game_dir}"
 NATIVES_DIR="$BUILD_DIR/natives"
@@ -21,7 +21,7 @@ PRISM_LIBS="$PRISM_DIR/libraries"
 PRISM_META="$PRISM_DIR/meta/net.minecraft/1.12.2.json"
 PRISM_ASSETS="$PRISM_DIR/assets"
 
-# Build automatically if flagent.jar or merged jar is missing
+# Build automatically if fpsagent.jar or merged jar is missing
 if [[ ! -f "$AGENT_JAR" || ! -f "$MERGED_JAR" ]]; then
     echo "[launch] Missing build artifacts; running build.sh first..."
     bash "$ROOT_DIR/build.sh"

@@ -1,4 +1,4 @@
-package flagent;
+package fpsagent;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,9 +40,9 @@ import org.objectweb.asm.tree.VarInsnNode;
  *   btg    -> net.minecraft.client.particle.ParticleManager
  *   Config -> OptiFine Config
  */
-public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
+public final class FpsAgentTransformer implements ClassFileTransformer, Opcodes {
 
-    private static final String RUNTIME = "flagent/FlagentRuntime";
+    private static final String RUNTIME = "fpsagent/FpsAgentRuntime";
 
     @Override
     public byte[] transform(ClassLoader loader,
@@ -94,10 +94,10 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
 
             SafeClassWriter cw = new SafeClassWriter(loader);
             cn.accept(cw);
-            System.out.println("[flagent] patched " + className);
+            System.out.println("[fpsagent] patched " + className);
             return cw.toByteArray();
         } catch (Throwable t) {
-            System.err.println("[flagent] ERROR patching " + className + ": " + t);
+            System.err.println("[fpsagent] ERROR patching " + className + ": " + t);
             t.printStackTrace(System.err);
             return null;
         }
@@ -129,7 +129,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
                 modified = true;
             }
             // --- bib.i()V : updateDisplay() (Patch 1: Display Decoupler) ---
-            else if ("i".equals(mn.name) && "()V".equals(mn.desc) && FlagentConfig.decoupler) {
+            else if ("i".equals(mn.name) && "()V".equals(mn.desc) && FpsAgentConfig.decoupler) {
                 InsnList pre = new InsnList();
                 LabelNode doUpdate = new LabelNode();
                 pre.add(new VarInsnNode(ALOAD, 0));
@@ -144,12 +144,12 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
                 modified = true;
             }
             // --- bib.a(Ljava/lang/String;)V : checkGLError() (Patch 3: No GL error checks) ---
-            else if ("a".equals(mn.name) && "(Ljava/lang/String;)V".equals(mn.desc) && FlagentConfig.noGlErrors) {
+            else if ("a".equals(mn.name) && "(Ljava/lang/String;)V".equals(mn.desc) && FpsAgentConfig.noGlErrors) {
                 replaceWithVoidReturn(mn);
                 modified = true;
             }
             // --- bib.I()J : getSystemTime() (Patch 9: Single clock) ---
-            else if ("I".equals(mn.name) && "()J".equals(mn.desc) && FlagentConfig.singleClock) {
+            else if ("I".equals(mn.name) && "()J".equals(mn.desc) && FpsAgentConfig.singleClock) {
                 InsnList pre = new InsnList();
                 LabelNode fallback = new LabelNode();
                 pre.add(new MethodInsnNode(INVOKESTATIC, RUNTIME, "getFrameMillisOrNeg", "()J", false));
@@ -189,7 +189,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
         while (insn != null) {
             AbstractInsnNode next = insn.getNext();
 
-            // 1. Replace first System.nanoTime() with FlagentRuntime.beginFrame(this, this.f != null);
+            // 1. Replace first System.nanoTime() with FpsAgentRuntime.beginFrame(this, this.f != null);
             //    replace subsequent System.nanoTime() calls with getFrameNano() if Patch 9 is enabled.
             if (insn.getOpcode() == INVOKESTATIC && insn instanceof MethodInsnNode) {
                 MethodInsnNode m = (MethodInsnNode) insn;
@@ -213,14 +213,14 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
                         mn.instructions.remove(insn);
                         insn = next;
                         continue;
-                    } else if (FlagentConfig.singleClock) {
+                    } else if (FpsAgentConfig.singleClock) {
                         m.owner = RUNTIME;
                         m.name = "getFrameNano";
                         m.desc = "()J";
                     }
                 }
                 // Patch 1: Avoid synchronized GlobalLock on Display.isCloseRequested() on unshown frames
-                else if (FlagentConfig.decoupler
+                else if (FpsAgentConfig.decoupler
                         && "org/lwjgl/opengl/Display".equals(m.owner)
                         && "isCloseRequested".equals(m.name)
                         && "()Z".equals(m.desc)) {
@@ -229,7 +229,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
                     m.desc = "()Z";
                 }
                 // Patch 4a: Remove Thread.yield() in main loop
-                else if (FlagentConfig.cleanLoop
+                else if (FpsAgentConfig.cleanLoop
                         && "java/lang/Thread".equals(m.owner)
                         && "yield".equals(m.name)
                         && "()V".equals(m.desc)) {
@@ -239,7 +239,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
                 }
                 // Patch 4b: Remove redundant pre-FBO GlStateManager.clear(16640) when in-world
                 // (In-world rendering clears inside EntityRenderer.renderWorldPass; keep clear on menus)
-                else if (FlagentConfig.cleanLoop
+                else if (FpsAgentConfig.cleanLoop
                         && "bus".equals(m.owner)
                         && "m".equals(m.name)
                         && "(I)V".equals(m.desc)) {
@@ -257,7 +257,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
             }
 
             // Patch 4c: Remove leftover Twitch stream indicator block (pushMatrix; o.b(Y.b); popMatrix;)
-            if (FlagentConfig.cleanLoop
+            if (FpsAgentConfig.cleanLoop
                     && insn.getOpcode() == INVOKEVIRTUAL
                     && insn instanceof MethodInsnNode) {
                 MethodInsnNode m = (MethodInsnNode) insn;
@@ -288,7 +288,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
                     }
                 }
                 // Hard Mode (hudShown): Skip toast GUI + new ScaledResolution(this) on unshown frames
-                else if (FlagentConfig.hudShown
+                else if (FpsAgentConfig.hudShown
                         && "bkc".equals(m.owner) && "a".equals(m.name) && "(Lbit;)V".equals(m.desc)) {
                     // Exact 7-instruction pattern:
                     // aload_0; getfield bib.aU; new bit; dup; aload_0; invokespecial bit.<init>; invokevirtual bkc.a
@@ -340,18 +340,18 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
 
         for (MethodNode mn : cn.methods) {
             // --- buq.b(F)V : renderStreamIndicator() (Patch 4: No leftover Twitch indicator) ---
-            if ("b".equals(mn.name) && "(F)V".equals(mn.desc) && FlagentConfig.cleanLoop) {
+            if ("b".equals(mn.name) && "(F)V".equals(mn.desc) && FpsAgentConfig.cleanLoop) {
                 replaceWithVoidReturn(mn);
                 modified = true;
             }
             // --- buq.i()V : enableLightmap() (Patch 5: Lightmap texture setup once per second) ---
-            else if ("i".equals(mn.name) && "()V".equals(mn.desc) && FlagentConfig.lightmapOnce) {
+            else if ("i".equals(mn.name) && "()V".equals(mn.desc) && FpsAgentConfig.lightmapOnce) {
                 if (patchEnableLightmap(mn)) {
                     modified = true;
                 }
             }
             // --- buq.a(F)V : getMouseOver() (Patch 7: Raycast on shown frames only) ---
-            else if ("a".equals(mn.name) && "(F)V".equals(mn.desc) && FlagentConfig.raycastShown) {
+            else if ("a".equals(mn.name) && "(F)V".equals(mn.desc) && FpsAgentConfig.raycastShown) {
                 InsnList pre = new InsnList();
                 LabelNode cont = new LabelNode();
                 pre.add(new VarInsnNode(ALOAD, 0));
@@ -420,7 +420,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
             AbstractInsnNode next = insn.getNext();
 
             // Patch 9: Single clock (replace System.nanoTime() inside updateCameraAndRender)
-            if (FlagentConfig.singleClock && isStaticCall(insn, "java/lang/System", "nanoTime", "()J")) {
+            if (FpsAgentConfig.singleClock && isStaticCall(insn, "java/lang/System", "nanoTime", "()J")) {
                 MethodInsnNode m = (MethodInsnNode) insn;
                 m.owner = RUNTIME;
                 m.name = "getFrameNano";
@@ -428,7 +428,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
             }
 
             // Patch 1: Avoid synchronized GlobalLock on Display.isActive() on unshown frames
-            if (FlagentConfig.decoupler && isStaticCall(insn, "org/lwjgl/opengl/Display", "isActive", "()Z")) {
+            if (FpsAgentConfig.decoupler && isStaticCall(insn, "org/lwjgl/opengl/Display", "isActive", "()Z")) {
                 MethodInsnNode m = (MethodInsnNode) insn;
                 m.owner = RUNTIME;
                 m.name = "isDisplayActiveFast";
@@ -436,7 +436,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
             }
 
             // Hard Mode (hudShown): Skip `new bit(this.h)` + Mouse.getX/Y when !shownFrame && in-world && screen==null
-            if (FlagentConfig.hudShown && !injectedGuiPrepSkip
+            if (FpsAgentConfig.hudShown && !injectedGuiPrepSkip
                     && insn.getOpcode() == NEW && insn instanceof TypeInsnNode
                     && "bit".equals(((TypeInsnNode) insn).desc)) {
                 // Locate the 5 stores in order: ASTORE scaledRes, ISTORE w, ISTORE h, ISTORE mx, ISTORE my
@@ -479,7 +479,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
 
             // Hard Mode (hudShown): Skip HUD + F3 overlay (biq.a(F), setupOverlayRendering, etc.) on unshown frames
             // Match: getfield bid.av:Z; ifeq L_draw; aload_0; getfield h; getfield bib.m:Lblk; ifnull L_after_hud
-            if (FlagentConfig.hudShown && !injectedHudSkip
+            if (FpsAgentConfig.hudShown && !injectedHudSkip
                     && insn.getOpcode() == GETFIELD && insn instanceof FieldInsnNode
                     && "bid".equals(((FieldInsnNode) insn).owner)
                     && "av".equals(((FieldInsnNode) insn).name)) {
@@ -590,7 +590,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
 
             // Patch 11: Skip particle lightmap + setup block when all 8 particle deques are empty
             // Match: aload_0; getfield buq.X:Z; ifne L_after_particles; aload_0; invokevirtual buq.i()V
-            if (FlagentConfig.skipEmptyParticles && !patchedParticles
+            if (FpsAgentConfig.skipEmptyParticles && !patchedParticles
                     && insn.getOpcode() == GETFIELD && insn instanceof FieldInsnNode
                     && "buq".equals(((FieldInsnNode) insn).owner)
                     && "X".equals(((FieldInsnNode) insn).name)) {
@@ -619,7 +619,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
 
             // Hard Mode: Gate first-person hand layer (including its GL_DEPTH_BUFFER_BIT clear)
             // Match: aload_0; getfield buq.C:Z; ifeq L_after_hand
-            if ((FlagentConfig.handShown || FlagentConfig.cleanLoop) && !patchedHand
+            if ((FpsAgentConfig.handShown || FpsAgentConfig.cleanLoop) && !patchedHand
                     && insn.getOpcode() == GETFIELD && insn instanceof FieldInsnNode
                     && "buq".equals(((FieldInsnNode) insn).owner)
                     && "C".equals(((FieldInsnNode) insn).name)) {
@@ -648,7 +648,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
     // 3. cho (net.minecraft.client.audio.SoundHandler) — Patch 2 (sound)
     // =========================================================================
     private boolean patchSoundHandler(ClassNode cn) {
-        if (!FlagentConfig.sound) return false;
+        if (!FpsAgentConfig.sound) return false;
         for (MethodNode mn : cn.methods) {
             if ("a".equals(mn.name) && "(Laed;F)V".equals(mn.desc)) {
                 InsnList pre = new InsnList();
@@ -668,7 +668,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
     // 4. bhv (net.minecraft.client.renderer.ActiveRenderInfo) — Patch 6 (viewportCache)
     // =========================================================================
     private boolean patchActiveRenderInfo(ClassNode cn) {
-        if (!FlagentConfig.viewportCache) return false;
+        if (!FpsAgentConfig.viewportCache) return false;
         for (MethodNode mn : cn.methods) {
             if ("a".equals(mn.name) && "(Laed;Z)V".equals(mn.desc)) {
                 for (AbstractInsnNode insn = mn.instructions.getFirst(); insn != null; insn = insn.getNext()) {
@@ -700,7 +700,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
         boolean modified = false;
         for (MethodNode mn : cn.methods) {
             // Patch 3: glGetError() -> return 0
-            if ("L".equals(mn.name) && "()I".equals(mn.desc) && FlagentConfig.noGlErrors) {
+            if ("L".equals(mn.name) && "()I".equals(mn.desc) && FpsAgentConfig.noGlErrors) {
                 mn.instructions.clear();
                 mn.tryCatchBlocks.clear();
                 mn.localVariables = null;
@@ -709,7 +709,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
                 modified = true;
             }
             // Patch 10: viewport(x, y, width, height) -> only call GL11.glViewport when values change
-            else if ("b".equals(mn.name) && "(IIII)V".equals(mn.desc) && FlagentConfig.dedupState) {
+            else if ("b".equals(mn.name) && "(IIII)V".equals(mn.desc) && FpsAgentConfig.dedupState) {
                 InsnList pre = new InsnList();
                 LabelNode doVp = new LabelNode();
                 pre.add(new VarInsnNode(ILOAD, 0));
@@ -732,7 +732,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
     //    Patch 10 (dedupState: skip redundant setBlurMipmapDirect glTexParameteri)
     // =========================================================================
     private boolean patchAbstractTexture(ClassNode cn) {
-        if (!FlagentConfig.dedupState) return false;
+        if (!FpsAgentConfig.dedupState) return false;
         boolean modified = false;
         for (MethodNode mn : cn.methods) {
             // cdf.a(ZZ)V : setBlurMipmapDirect(boolean blurIn, boolean mipmapIn)
@@ -774,7 +774,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
     //    Patch 11 (skipEmptyParticles)
     // =========================================================================
     private boolean patchParticleManager(ClassNode cn) {
-        if (!FlagentConfig.skipEmptyParticles) return false;
+        if (!FpsAgentConfig.skipEmptyParticles) return false;
         boolean modified = false;
 
         // Expose fxLayers (field c: ArrayDeque[][]) as public so buq can check it in 1 field read
@@ -822,7 +822,7 @@ public final class FlagentTransformer implements ClassFileTransformer, Opcodes {
     // 8. Config (OptiFine) — Patch 3 (noGlErrors)
     // =========================================================================
     private boolean patchOptiFineConfig(ClassNode cn) {
-        if (!FlagentConfig.noGlErrors) return false;
+        if (!FpsAgentConfig.noGlErrors) return false;
         for (MethodNode mn : cn.methods) {
             if ("checkGlError".equals(mn.name) && "(Ljava/lang/String;)V".equals(mn.desc)) {
                 replaceWithVoidReturn(mn);

@@ -1,4 +1,4 @@
-# MaxFPS — Vanilla Minecraft 1.12.2 + OptiFine HD U G5 + `flagent`
+# MaxFPS — Vanilla Minecraft 1.12.2 + OptiFine HD U G5 + `fpsagent`
 
 A complete remake of everything built in Waitlists's video
 **"Breaking the Minecraft FPS record in under 24 hours"** (`https://www.youtube.com/watch?v=jQoeyClVtww`)
@@ -10,15 +10,15 @@ so you can run, benchmark, profile, and experiment with every piece yourself.
 
 | Component | Path | What it does |
 | --- | --- | --- |
-| **Ready-to-Use Release** | `releases/flagent.jar`, `releases/README.md` | Prebuilt standalone Java agent JAR + standalone user setup guide. |
+| **Ready-to-Use Release** | `releases/fpsagent.jar`, `releases/README.md` | Prebuilt standalone Java agent JAR + standalone user setup guide. |
 | **Modrinth Listing Copy** | `MODRINTH.md` | Ready-to-paste Modrinth / CurseForge title, summary, and full Markdown description. |
-| **Java Agent (`flagent.jar`)** | `agent/src/flagent/` -> `build/flagent.jar` | Zero-mod-loader `-javaagent` using shaded OW2 ASM 9 to apply all **11 performance patches** + Hard Mode F3/HUD/Hand throttling + zero-cost FPS counter + automatic Java 25 LWJGL 2 ELF fix (`LwjglJava25Fix`) + 2s CSV logger + lossless GL PNG screenshotter + optional hands-free benchmark automation. |
+| **Java Agent (`fpsagent.jar`)** | `agent/src/fpsagent/` -> `build/fpsagent.jar` | Zero-mod-loader `-javaagent` using shaded OW2 ASM 9 to apply all **11 performance patches** + Hard Mode F3/HUD/Hand throttling + zero-cost FPS counter + automatic Java 25 LWJGL 2 ELF fix (`LwjglJava25Fix`) + 2s CSV logger + lossless GL PNG screenshotter + optional hands-free benchmark automation. |
 | **Optimized Settings** | `configs/options.txt`, `configs/optionsof.txt` | Exact Vanilla + OptiFine HD U G5 video settings from the video (Render Distance 2, Fast Render, Fast Math, Smooth FPS OFF, Show GL Errors OFF, Render Regions ON, Sky/Stars/SunMoon OFF, Fog ON, all animations/particles OFF). |
 | **Void World Generator** | `tools/generate_void_world.py` | Generates the exact `fpsvoid` 1.12.2 Anvil save (`Biome: The Void`, single invisible `minecraft:barrier` block at `(0,0,0)`, player at `(0.5, 1.0, 0.5)` looking straight up `(0.0 / -90.0)`, Creative mode, no mobs, no weather, frozen Day 0 noon). |
 | **Standalone OptiFine Extractor** | `tools/extract_optifine.sh` | Uses OptiFine's own `optifine.Patcher` to extract `OptiFine_1.12.2_HD_U_G5_MOD.jar` (jar-mod, **no Forge / no Fabric / no LaunchWrapper**) + unsigned merged client JAR so plain Vanilla 1.12.2 + OptiFine runs directly on **Java 25**. |
 | **Java 25 LWJGL 2 Shim** | `tools/jawt_shim.c`, `tools/jawt_shim.map` | Tiny `libjawt.so` shim providing `JAWT_GetAWT@SUNWprivate_1.1` so 2015's LWJGL 2.9.4 loads cleanly on Java 17/21/25 on Linux. |
-| **Prism Launcher Setup** | `tools/setup_prism_instance.sh` | One-command creator for a ready-to-play Prism Launcher instance (`MaxFPS-1.12.2`) with Vanilla 1.12.2 + OptiFine jar-mod + Java 25 + `-javaagent:flagent.jar` + configs + `fpsvoid`. |
-| **Direct CLI Launcher** | `tools/launch_direct.sh` | Zero-launcher CLI runner for interactive testing or automated runs with arbitrary `-Dflagent.*` flags. |
+| **Prism Launcher Setup** | `tools/setup_prism_instance.sh` | One-command creator for a ready-to-play Prism Launcher instance (`MaxFPS-1.12.2`) with Vanilla 1.12.2 + OptiFine jar-mod + Java 25 + `-javaagent:fpsagent.jar` + configs + `fpsvoid`. |
+| **Direct CLI Launcher** | `tools/launch_direct.sh` | Zero-launcher CLI runner for interactive testing or automated runs with arbitrary `-Dfpsagent.*` flags. |
 | **Automated Benchmark Suite** | `tools/benchmark_suite.py` | Hands-free benchmark runner (no screen recorder overhead) for F1 mode, F3 + hand shown-only, F3 + strict hand every frame, settings comparisons, and per-patch A/B ablation, outputting 2-second CSV logs, PNG screenshots, and a Markdown table. |
 | **JFR Profiler Runner** | `tools/profile_jfr.sh` | Profiles a live run with Java 25's built-in JDK Flight Recorder (`Profile -> Find the biggest -> Fix it -> Repeat`). |
 
@@ -30,7 +30,7 @@ so you can run, benchmark, profile, and experiment with every piece yourself.
 ```bash
 ./build.sh
 ```
-This compiles `build/flagent.jar`, builds the Java 25 LWJGL 2 shim (`build/jawt_shim/libjawt.so`), generates `build/fpsvoid/`, extracts `build/OptiFine_1.12.2_HD_U_G5_MOD.jar` (if `OptiFine_1.12.2_HD_U_G5.jar` is found locally), and verifies all 8 patched Minecraft/OptiFine classes with ASM `CheckClassAdapter`.
+This compiles `build/fpsagent.jar`, builds the Java 25 LWJGL 2 shim (`build/jawt_shim/libjawt.so`), generates `build/fpsvoid/`, extracts `build/OptiFine_1.12.2_HD_U_G5_MOD.jar` (if `OptiFine_1.12.2_HD_U_G5.jar` is found locally), and verifies all 8 patched Minecraft/OptiFine classes with ASM `CheckClassAdapter`.
 
 > If OptiFine wasn't auto-detected, download **OptiFine 1.12.2 HD U G5** and run:
 > ```bash
@@ -49,13 +49,13 @@ Then open/refresh Prism Launcher, launch **`MaxFPS-1.12.2`**, enter **`fpsvoid`*
 ./tools/launch_direct.sh
 
 # Auto-join fpsvoid, look straight up, toggle F1
-./tools/launch_direct.sh -Dflagent.autoWorld=fpsvoid -Dflagent.autoF1=true -Dflagent.lockLookUp=true
+./tools/launch_direct.sh -Dfpsagent.autoWorld=fpsvoid -Dfpsagent.autoF1=true -Dfpsagent.lockLookUp=true
 
 # Hard Mode: F3 open, hand drawn on shown frames only
-./tools/launch_direct.sh -Dflagent.autoWorld=fpsvoid -Dflagent.autoF3=true -Dflagent.lockLookUp=true
+./tools/launch_direct.sh -Dfpsagent.autoWorld=fpsvoid -Dfpsagent.autoF3=true -Dfpsagent.lockLookUp=true
 
 # Hard Mode (Strict version): F3 open, hand drawn every single frame
-./tools/launch_direct.sh -Dflagent.autoWorld=fpsvoid -Dflagent.autoF3=true -Dflagent.handShown=false -Dflagent.lockLookUp=true
+./tools/launch_direct.sh -Dfpsagent.autoWorld=fpsvoid -Dfpsagent.autoF3=true -Dfpsagent.handShown=false -Dfpsagent.lockLookUp=true
 ```
 
 ### 3. Run the Automated Benchmark Suite
@@ -81,7 +81,7 @@ Prints the top hot methods and writes a `.jfr` recording under `profiles/` that 
 
 ## All 11 Patches & Toggles
 
-Every patch can be switched ON or OFF individually via `-Dflagent.<flag>=true|false` (or `-javaagent:flagent.jar=flag=val,flag=val`):
+Every patch can be switched ON or OFF individually via `-Dfpsagent.<flag>=true|false` (or `-javaagent:fpsagent.jar=flag=val,flag=val`):
 
 | # | Flag (default) | Target Class(es) | What it does |
 | ---: | --- | --- | --- |
@@ -99,8 +99,8 @@ Every patch can be switched ON or OFF individually via `-Dflagent.<flag>=true|fa
 
 ### Hard Mode & Telemetry Switches
 - `hudShown` (`true`): Draw 2D HUD, hotbar, F3 debug overlay, and toasts on shown frames only (full 3D world still renders every frame).
-- `handShown` (`true`): Draw the first-person hand layer on shown frames only. Set `-Dflagent.handShown=false` for the video's **strict version**.
-- `all` (`true`): Shorthand to turn all patches OFF (`-Dflagent.all=false`) for vanilla baseline testing.
+- `handShown` (`true`): Draw the first-person hand layer on shown frames only. Set `-Dfpsagent.handShown=false` for the video's **strict version**.
+- `all` (`true`): Shorthand to turn all patches OFF (`-Dfpsagent.all=false`) for vanilla baseline testing.
 - `logFile` (`""`), `logIntervalMs` (`2000`): Write CSV FPS telemetry every N milliseconds.
 - `screenshotPath` (`""`), `screenshotDelaySec` (`10.0`): Save a lossless OpenGL PNG screenshot on a shown frame.
 - `autoWorld` (`""`), `autoF1` (`false`), `autoF3` (`false`), `lockLookUp` (`false`), `autoExitSec` (`0`): Hands-free automated benchmark controls.

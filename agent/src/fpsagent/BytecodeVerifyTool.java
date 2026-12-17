@@ -1,4 +1,4 @@
-package flagent;
+package fpsagent;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -46,8 +46,8 @@ public final class BytecodeVerifyTool {
                 urls.toArray(new URL[0]),
                 BytecodeVerifyTool.class.getClassLoader());
 
-        FlagentConfig.load("");
-        FlagentTransformer transformer = new FlagentTransformer();
+        FpsAgentConfig.load("");
+        FpsAgentTransformer transformer = new FpsAgentTransformer();
 
         int verified = 0;
         int failed = 0;

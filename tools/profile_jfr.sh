@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Profile Minecraft 1.12.2 + OptiFine HD U G5 + flagent.jar using Java's built-in
+# Profile Minecraft 1.12.2 + OptiFine HD U G5 + fpsagent.jar using Java's built-in
 # JDK Flight Recorder (JFR) at 1ms sampling — reproducing the video's
 # "Profile -> Find the biggest -> Fix it -> Repeat" workflow!
 #
 # Usage:
-#   ./tools/profile_jfr.sh [duration_sec] [extra -Dflagent.* args...]
+#   ./tools/profile_jfr.sh [duration_sec] [extra -Dfpsagent.* args...]
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,11 +26,11 @@ fi
 echo "[profile] Recording JFR profile for ${DURATION}s -> $JFR_FILE"
 bash "$ROOT_DIR/tools/launch_direct.sh" \
     "-XX:StartFlightRecording=name=maxfps,settings=profile,filename=$JFR_FILE,dumponexit=true" \
-    "-Dflagent.autoWorld=fpsvoid" \
-    "-Dflagent.autoF1=true" \
-    "-Dflagent.lockLookUp=true" \
-    "-Dflagent.logFile=$CSV_FILE" \
-    "-Dflagent.autoExitSec=$DURATION" \
+    "-Dfpsagent.autoWorld=fpsvoid" \
+    "-Dfpsagent.autoF1=true" \
+    "-Dfpsagent.lockLookUp=true" \
+    "-Dfpsagent.logFile=$CSV_FILE" \
+    "-Dfpsagent.autoExitSec=$DURATION" \
     "$@"
 
 if [[ -n "$JFR_BIN" && -f "$JFR_FILE" ]]; then

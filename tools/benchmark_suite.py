@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automated hands-free benchmark suite reproducing the video's experiments.
 
-Runs Minecraft 1.12.2 + OptiFine HD U G5 + flagent.jar with zero video-recording
+Runs Minecraft 1.12.2 + OptiFine HD U G5 + fpsagent.jar with zero video-recording
 overhead, writing 2-second CSV FPS logs and capturing one lossless PNG screenshot
 at the end of each scenario, then generating a Markdown comparison report.
 
@@ -100,13 +100,13 @@ def run_scenario(run_dir: str, name: str, description: str, jvm_flags: list[str]
     exit_delay = duration_sec + 1.5
     cmd = [
         "bash", LAUNCH_SCRIPT,
-        "-Dflagent.autoWorld=fpsvoid",
-        "-Dflagent.lockLookUp=true",
-        f"-Dflagent.logFile={log_csv}",
-        "-Dflagent.logIntervalMs=2000",
-        f"-Dflagent.screenshotPath={shot_png}",
-        f"-Dflagent.screenshotDelaySec={shot_delay:.1f}",
-        f"-Dflagent.autoExitSec={exit_delay:.1f}",
+        "-Dfpsagent.autoWorld=fpsvoid",
+        "-Dfpsagent.lockLookUp=true",
+        f"-Dfpsagent.logFile={log_csv}",
+        "-Dfpsagent.logIntervalMs=2000",
+        f"-Dfpsagent.screenshotPath={shot_png}",
+        f"-Dfpsagent.screenshotDelaySec={shot_delay:.1f}",
+        f"-Dfpsagent.autoExitSec={exit_delay:.1f}",
         *jvm_flags,
     ]
 
@@ -132,41 +132,41 @@ def run_scenario(run_dir: str, name: str, description: str, jvm_flags: list[str]
 def build_scenarios(mode: str) -> list[tuple[str, str, list[str], dict[str, str] | None]]:
     quick = [
         ("f1_all11", "All 11 patches + F1 (headline record mode)",
-         ["-Dflagent.autoF1=true"], None),
+         ["-Dfpsagent.autoF1=true"], None),
         ("f3_hand_shown", "All 11 patches + F3 open + HUD & hand on shown frames",
-         ["-Dflagent.autoF3=true", "-Dflagent.handShown=true"], None),
+         ["-Dfpsagent.autoF3=true", "-Dfpsagent.handShown=true"], None),
         ("f3_hand_strict", "All 11 patches + F3 open + strict hand every frame",
-         ["-Dflagent.autoF3=true", "-Dflagent.handShown=false"], None),
+         ["-Dfpsagent.autoF3=true", "-Dfpsagent.handShown=false"], None),
         ("baseline_no_patches", "OptiFine tuned + F1, ALL 11 patches OFF",
-         ["-Dflagent.all=false", "-Dflagent.autoF1=true"], None),
+         ["-Dfpsagent.all=false", "-Dfpsagent.autoF1=true"], None),
     ]
 
     settings = [
         ("settings_sky_on", "All 11 patches + F1, Sky/Stars/SunMoon ON",
-         ["-Dflagent.autoF1=true"],
+         ["-Dfpsagent.autoF1=true"],
          {"ofSky": "true", "ofStars": "true", "ofSunMoon": "true"}),
         ("settings_of_defaults", "All 11 patches + F1, OptiFine default-like settings (Sky ON, SmoothFPS ON, ShowGlErrors ON)",
-         ["-Dflagent.autoF1=true"],
+         ["-Dfpsagent.autoF1=true"],
          {"ofSky": "true", "ofStars": "true", "ofSunMoon": "true",
           "ofFastRender": "false", "ofFastMath": "false", "ofSmoothFps": "true",
           "ofShowGlErrors": "true", "ofRenderRegions": "false"}),
     ]
 
     ablation_patches = [
-        ("no_01_decoupler", "Patch 1 OFF: decoupler=false", "-Dflagent.decoupler=false"),
-        ("no_02_sound", "Patch 2 OFF: sound=false", "-Dflagent.sound=false"),
-        ("no_03_noGlErrors", "Patch 3 OFF: noGlErrors=false", "-Dflagent.noGlErrors=false"),
-        ("no_04_cleanLoop", "Patch 4 OFF: cleanLoop=false", "-Dflagent.cleanLoop=false"),
-        ("no_05_lightmapOnce", "Patch 5 OFF: lightmapOnce=false", "-Dflagent.lightmapOnce=false"),
-        ("no_06_viewportCache", "Patch 6 OFF: viewportCache=false", "-Dflagent.viewportCache=false"),
-        ("no_07_raycastShown", "Patch 7 OFF: raycastShown=false", "-Dflagent.raycastShown=false"),
-        ("no_08_fpsCounter", "Patch 8 OFF: fpsCounter=false", "-Dflagent.fpsCounter=false"),
-        ("no_09_singleClock", "Patch 9 OFF: singleClock=false", "-Dflagent.singleClock=false"),
-        ("no_10_dedupState", "Patch 10 OFF: dedupState=false", "-Dflagent.dedupState=false"),
-        ("no_11_skipParticles", "Patch 11 OFF: skipEmptyParticles=false", "-Dflagent.skipEmptyParticles=false"),
+        ("no_01_decoupler", "Patch 1 OFF: decoupler=false", "-Dfpsagent.decoupler=false"),
+        ("no_02_sound", "Patch 2 OFF: sound=false", "-Dfpsagent.sound=false"),
+        ("no_03_noGlErrors", "Patch 3 OFF: noGlErrors=false", "-Dfpsagent.noGlErrors=false"),
+        ("no_04_cleanLoop", "Patch 4 OFF: cleanLoop=false", "-Dfpsagent.cleanLoop=false"),
+        ("no_05_lightmapOnce", "Patch 5 OFF: lightmapOnce=false", "-Dfpsagent.lightmapOnce=false"),
+        ("no_06_viewportCache", "Patch 6 OFF: viewportCache=false", "-Dfpsagent.viewportCache=false"),
+        ("no_07_raycastShown", "Patch 7 OFF: raycastShown=false", "-Dfpsagent.raycastShown=false"),
+        ("no_08_fpsCounter", "Patch 8 OFF: fpsCounter=false", "-Dfpsagent.fpsCounter=false"),
+        ("no_09_singleClock", "Patch 9 OFF: singleClock=false", "-Dfpsagent.singleClock=false"),
+        ("no_10_dedupState", "Patch 10 OFF: dedupState=false", "-Dfpsagent.dedupState=false"),
+        ("no_11_skipParticles", "Patch 11 OFF: skipEmptyParticles=false", "-Dfpsagent.skipEmptyParticles=false"),
     ]
     ablation = [
-        (name, desc, ["-Dflagent.autoF1=true", flag], None)
+        (name, desc, ["-Dfpsagent.autoF1=true", flag], None)
         for name, desc, flag in ablation_patches
     ]
 

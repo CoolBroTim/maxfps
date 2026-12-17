@@ -1,4 +1,4 @@
-package flagent;
+package fpsagent;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -8,12 +8,12 @@ import java.util.Map;
  * toggles, telemetry logging, and automated benchmark controls.
  *
  * <p>Every setting can be passed either via agent arguments:
- * {@code -javaagent:flagent.jar=decoupler=true,handShown=false,logFile=fps.log}
+ * {@code -javaagent:fpsagent.jar=decoupler=true,handShown=false,logFile=fps.log}
  * or via JVM system properties:
- * {@code -Dflagent.decoupler=true -Dflagent.handShown=false}
+ * {@code -Dfpsagent.decoupler=true -Dfpsagent.handShown=false}
  * (system properties take precedence when both are provided).
  */
-public final class FlagentConfig {
+public final class FpsAgentConfig {
 
     // --- The 11 core performance patches from the video ---
     /** Patch 1: Decouple Display.update() to presentHz (default 60 Hz). */
@@ -94,7 +94,7 @@ public final class FlagentConfig {
     /** Verbose patch diagnostics. */
     public static boolean verbose = false;
 
-    private FlagentConfig() {}
+    private FpsAgentConfig() {}
 
     public static void load(String agentArgs) {
         Map<String, String> parsed = new LinkedHashMap<String, String>();
@@ -178,7 +178,7 @@ public final class FlagentConfig {
     }
 
     private static String resolve(Map<String, String> args, String key) {
-        String sys = System.getProperty("flagent." + key);
+        String sys = System.getProperty("fpsagent." + key);
         if (sys != null) return sys.trim();
         return args.get(key);
     }

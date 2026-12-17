@@ -1,4 +1,4 @@
-package flagent;
+package fpsagent;
 
 import java.awt.image.BufferedImage;
 import java.io.BufferedWriter;
@@ -23,7 +23,7 @@ import javax.imageio.ImageIO;
  * game ticks (20 Hz) for UI/telemetry/automation helpers, keeping this jar
  * completely free of compile-time dependencies on obfuscated Minecraft or LWJGL jars.
  */
-public final class FlagentRuntime {
+public final class FpsAgentRuntime {
 
     // --- Single shared per-frame clock (Patch 9) ---
     public static long frameNano;
@@ -128,24 +128,24 @@ public final class FlagentRuntime {
     private static Method mSysGetTimerResolution;
     private static Method mGlReadPixels;
 
-    private FlagentRuntime() {}
+    private FpsAgentRuntime() {}
 
     public static void init() {
-        presentIntervalNs = Math.max(1L, 1_000_000_000L / Math.max(1, FlagentConfig.presentHz));
-        if (FlagentConfig.logFile != null && !FlagentConfig.logFile.isEmpty()) {
+        presentIntervalNs = Math.max(1L, 1_000_000_000L / Math.max(1, FpsAgentConfig.presentHz));
+        if (FpsAgentConfig.logFile != null && !FpsAgentConfig.logFile.isEmpty()) {
             try {
-                File f = new File(FlagentConfig.logFile);
+                File f = new File(FpsAgentConfig.logFile);
                 File parent = f.getParentFile();
                 if (parent != null && !parent.exists()) {
                     parent.mkdirs();
                 }
                 logWriter = new BufferedWriter(new FileWriter(f, false));
-                logWriter.write("# flagent FPS log\n");
-                logWriter.write("# config: " + FlagentConfig.summary() + "\n");
+                logWriter.write("# fpsagent FPS log\n");
+                logWriter.write("# config: " + FpsAgentConfig.summary() + "\n");
                 logWriter.write("elapsed_sec,fps,mc_debug_fps,in_world\n");
                 logWriter.flush();
             } catch (IOException e) {
-                System.err.println("[flagent] Failed to open logFile " + FlagentConfig.logFile + ": " + e);
+                System.err.println("[fpsagent] Failed to open logFile " + FpsAgentConfig.logFile + ": " + e);
             }
         }
     }
@@ -195,11 +195,11 @@ public final class FlagentRuntime {
         }
 
         // Determine if this frame is a "shown frame" (Patch 1: Display Decoupler)
-        if (!FlagentConfig.decoupler || !hasWorld) {
+        if (!FpsAgentConfig.decoupler || !hasWorld) {
             shownFrame = true;
             lastShownNano = now;
         } else {
-            long checkNow = FlagentConfig.singleClock ? now : System.nanoTime();
+            long checkNow = FpsAgentConfig.singleClock ? now : System.nanoTime();
             if (checkNow - lastShownNano >= presentIntervalNs) {
                 shownFrame = true;
                 // Keep cadence phase-locked without drifting backward on spikes
@@ -211,7 +211,7 @@ public final class FlagentRuntime {
         }
 
         // Periodic cache refresh triggers (using the single shared clock when Patch 9 is enabled)
-        if (FlagentConfig.singleClock) {
+        if (FpsAgentConfig.singleClock) {
             if (now - lastLightmapNano >= LIGHTMAP_REFRESH_NS) {
                 lightmapRefreshDue = true;
             }
@@ -241,10 +241,10 @@ public final class FlagentRuntime {
         }
 
         // 2-second FPS telemetry logging
-        if (logWriter != null || FlagentConfig.autoExitSec > 0.0) {
+        if (logWriter != null || FpsAgentConfig.autoExitSec > 0.0) {
             logFrames++;
-            long logNow = FlagentConfig.singleClock ? now : System.nanoTime();
-            long intervalNs = FlagentConfig.logIntervalMs * 1_000_000L;
+            long logNow = FpsAgentConfig.singleClock ? now : System.nanoTime();
+            long intervalNs = FpsAgentConfig.logIntervalMs * 1_000_000L;
             long delta = logNow - lastLogNano;
             if (delta >= intervalNs) {
                 double secs = delta / 1_000_000_000.0;
@@ -310,7 +310,7 @@ public final class FlagentRuntime {
         if (!shownFrame) {
             return false;
         }
-        if (FlagentConfig.noSwap) {
+        if (FpsAgentConfig.noSwap) {
             invokeProcessMessages();
             return false;
         }
@@ -352,7 +352,7 @@ public final class FlagentRuntime {
      * allocation, Mouse.getX/Y, and the 2D HUD/F3/toast overlay on this frame.
      */
     public static boolean canSkipHud(boolean hasWorld, Object currentScreen) {
-        return FlagentConfig.hudShown && inGameLoop && !shownFrame && hasWorld && currentScreen == null;
+        return FpsAgentConfig.hudShown && inGameLoop && !shownFrame && hasWorld && currentScreen == null;
     }
 
     /**
@@ -364,7 +364,7 @@ public final class FlagentRuntime {
         if (hideGui) {
             return false;
         }
-        if (!FlagentConfig.handShown) {
+        if (!FpsAgentConfig.handShown) {
             return true; // Strict version: hand drawn on every single frame
         }
         return !inGameLoop || shownFrame;
@@ -378,7 +378,7 @@ public final class FlagentRuntime {
         if (lightmapRefreshDue || lightmapTexId != lastLightmapTexId) {
             lastLightmapTexId = lightmapTexId;
             lightmapRefreshDue = false;
-            lastLightmapNano = FlagentConfig.singleClock ? frameNano : System.nanoTime();
+            lastLightmapNano = FpsAgentConfig.singleClock ? frameNano : System.nanoTime();
             return true;
         }
         return false;
@@ -391,7 +391,7 @@ public final class FlagentRuntime {
     public static boolean shouldQueryViewport() {
         if (viewportRefreshDue) {
             viewportRefreshDue = false;
-            lastViewportNano = FlagentConfig.singleClock ? frameNano : System.nanoTime();
+            lastViewportNano = FpsAgentConfig.singleClock ? frameNano : System.nanoTime();
             return true;
         }
         return false;
@@ -482,18 +482,18 @@ public final class FlagentRuntime {
             if (!handlesResolved) return;
         }
 
-        if (FlagentConfig.fpsCounter) {
+        if (FpsAgentConfig.fpsCounter) {
             drawFpsCounter(mc, entityRenderer);
         }
 
         // Capture one-shot lossless PNG screenshot from the backbuffer right before Display.update()
         if (inWorldState && !screenshotTaken
-                && FlagentConfig.screenshotPath != null
-                && !FlagentConfig.screenshotPath.isEmpty()) {
+                && FpsAgentConfig.screenshotPath != null
+                && !FpsAgentConfig.screenshotPath.isEmpty()) {
             double elapsedSec = (frameNano - worldEnteredNano) / 1_000_000_000.0;
-            if (elapsedSec >= FlagentConfig.screenshotDelaySec) {
+            if (elapsedSec >= FpsAgentConfig.screenshotDelaySec) {
                 screenshotTaken = true;
-                captureScreenshot(mc, FlagentConfig.screenshotPath);
+                captureScreenshot(mc, FpsAgentConfig.screenshotPath);
             }
         }
     }
@@ -575,16 +575,16 @@ public final class FlagentRuntime {
                             parent.mkdirs();
                         }
                         ImageIO.write(img, "png", out);
-                        System.out.println("[flagent] Saved screenshot: " + out.getAbsolutePath() + " (" + w + "x" + h + ")");
+                        System.out.println("[fpsagent] Saved screenshot: " + out.getAbsolutePath() + " (" + w + "x" + h + ")");
                     } catch (Throwable t) {
-                        System.err.println("[flagent] Screenshot write failed: " + t);
+                        System.err.println("[fpsagent] Screenshot write failed: " + t);
                     }
                 }
-            }, "flagent-screenshot");
+            }, "fpsagent-screenshot");
             writer.setDaemon(false); // ensure PNG finishes flushing before JVM exits
             writer.start();
         } catch (Throwable t) {
-            System.err.println("[flagent] Screenshot capture failed: " + t);
+            System.err.println("[fpsagent] Screenshot capture failed: " + t);
         }
     }
 
@@ -598,11 +598,11 @@ public final class FlagentRuntime {
      * lockLookUp (yaw=0, pitch=-90), and autoExitSec.
      */
     public static void onTick(Object mc) {
-        if (FlagentConfig.autoWorld.isEmpty()
-                && !FlagentConfig.autoF1
-                && !FlagentConfig.autoF3
-                && !FlagentConfig.lockLookUp
-                && FlagentConfig.autoExitSec <= 0.0) {
+        if (FpsAgentConfig.autoWorld.isEmpty()
+                && !FpsAgentConfig.autoF1
+                && !FpsAgentConfig.autoF3
+                && !FpsAgentConfig.lockLookUp
+                && FpsAgentConfig.autoExitSec <= 0.0) {
             return;
         }
         if (!handlesResolved) {
@@ -614,13 +614,13 @@ public final class FlagentRuntime {
             Object screen = fMcCurrentScreen.get(mc);
 
             // Auto-join singleplayer world from the title screen
-            if (world == null && !autoWorldAttempted && !FlagentConfig.autoWorld.isEmpty() && screen != null) {
+            if (world == null && !autoWorldAttempted && !FpsAgentConfig.autoWorld.isEmpty() && screen != null) {
                 String clsName = screen.getClass().getName();
                 // blr = GuiMainMenu
                 if ("blr".equals(clsName) || clsName.endsWith("GuiMainMenu")) {
                     autoWorldAttempted = true;
-                    System.out.println("[flagent] Auto-launching world: " + FlagentConfig.autoWorld);
-                    mMcLaunchServer.invoke(mc, FlagentConfig.autoWorld, FlagentConfig.autoWorld, null);
+                    System.out.println("[fpsagent] Auto-launching world: " + FpsAgentConfig.autoWorld);
+                    mMcLaunchServer.invoke(mc, FpsAgentConfig.autoWorld, FpsAgentConfig.autoWorld, null);
                     return;
                 }
             }
@@ -628,7 +628,7 @@ public final class FlagentRuntime {
             // In-world automation
             if (world != null) {
                 // Keep automated benchmark runs unpaused if the desktop WM unfocuses the window
-                if (FlagentConfig.autoExitSec > 0.0 && screen != null) {
+                if (FpsAgentConfig.autoExitSec > 0.0 && screen != null) {
                     String sName = screen.getClass().getName();
                     if ("blg".equals(sName) || sName.endsWith("GuiIngameMenu")) {
                         mMcDisplayGui.invoke(mc, (Object) null);
@@ -638,17 +638,17 @@ public final class FlagentRuntime {
                 if (!worldAutomationApplied) {
                     Object settings = fMcSettings.get(mc);
                     if (settings != null) {
-                        if (FlagentConfig.autoF1) {
+                        if (FpsAgentConfig.autoF1) {
                             fOptHideGui.setBoolean(settings, true);
                         }
-                        if (FlagentConfig.autoF3) {
+                        if (FpsAgentConfig.autoF3) {
                             fOptShowDebug.setBoolean(settings, true);
                         }
                     }
                     worldAutomationApplied = true;
                 }
 
-                if (FlagentConfig.lockLookUp) {
+                if (FpsAgentConfig.lockLookUp) {
                     Object player = fMcPlayer.get(mc);
                     if (player != null) {
                         fEntityYaw.setFloat(player, 0.0F);
@@ -658,21 +658,21 @@ public final class FlagentRuntime {
                     }
                 }
 
-                if (!exitRequested && FlagentConfig.autoExitSec > 0.0 && inWorldState && worldEnteredNano > 0L) {
+                if (!exitRequested && FpsAgentConfig.autoExitSec > 0.0 && inWorldState && worldEnteredNano > 0L) {
                     double elapsedSec = (System.nanoTime() - worldEnteredNano) / 1_000_000_000.0;
                     boolean screenshotPending = !screenshotTaken
-                            && FlagentConfig.screenshotPath != null
-                            && !FlagentConfig.screenshotPath.isEmpty()
-                            && FlagentConfig.screenshotDelaySec <= FlagentConfig.autoExitSec + 2.0;
-                    if (elapsedSec >= FlagentConfig.autoExitSec && !screenshotPending) {
+                            && FpsAgentConfig.screenshotPath != null
+                            && !FpsAgentConfig.screenshotPath.isEmpty()
+                            && FpsAgentConfig.screenshotDelaySec <= FpsAgentConfig.autoExitSec + 2.0;
+                    if (elapsedSec >= FpsAgentConfig.autoExitSec && !screenshotPending) {
                         exitRequested = true;
-                        System.out.println("[flagent] autoExitSec reached (" + String.format("%.1f", elapsedSec) + "s); shutting down cleanly.");
+                        System.out.println("[fpsagent] autoExitSec reached (" + String.format("%.1f", elapsedSec) + "s); shutting down cleanly.");
                         mMcShutdown.invoke(mc);
                     }
                 }
             }
         } catch (Throwable t) {
-            System.err.println("[flagent] onTick automation error: " + t);
+            System.err.println("[fpsagent] onTick automation error: " + t);
         }
     }
 
@@ -680,7 +680,7 @@ public final class FlagentRuntime {
         if (statsSamples > 0) {
             long avg = Math.round((double) statsSumFps / statsSamples);
             String summary = String.format(
-                    "[flagent] Session FPS summary (post-warmup, %d samples): avg=%d peak=%d min=%d",
+                    "[fpsagent] Session FPS summary (post-warmup, %d samples): avg=%d peak=%d min=%d",
                     statsSamples, avg, statsPeakFps, statsMinFps == Long.MAX_VALUE ? 0 : statsMinFps);
             System.out.println(summary);
             if (logWriter != null) {
@@ -767,7 +767,7 @@ public final class FlagentRuntime {
             handlesResolved = true;
         } catch (Throwable t) {
             handlesFailed = true;
-            System.err.println("[flagent] Warning: failed to bind reflective handles: " + t);
+            System.err.println("[fpsagent] Warning: failed to bind reflective handles: " + t);
         }
     }
 

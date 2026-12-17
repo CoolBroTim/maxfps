@@ -1,4 +1,4 @@
-package flagent;
+package fpsagent;
 
 import java.io.File;
 import java.io.RandomAccessFile;
@@ -48,10 +48,10 @@ public final class LwjglJava25Fix {
             if (so.isFile() && so.canRead() && so.canWrite()) {
                 try {
                     if (stripJawtSunwPrivateVersion(so)) {
-                        System.out.println("[flagent] patched " + so.getAbsolutePath() + " for Java 9+ (stripped SUNWprivate_1.1)");
+                        System.out.println("[fpsagent] patched " + so.getAbsolutePath() + " for Java 9+ (stripped SUNWprivate_1.1)");
                     }
                 } catch (Throwable t) {
-                    System.err.println("[flagent] Warning: failed to patch " + so.getAbsolutePath() + ": " + t);
+                    System.err.println("[fpsagent] Warning: failed to patch " + so.getAbsolutePath() + ": " + t);
                 }
             }
         }

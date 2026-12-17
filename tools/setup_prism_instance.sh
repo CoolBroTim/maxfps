@@ -2,14 +2,14 @@
 # Create a turnkey Prism Launcher instance ("MaxFPS-1.12.2") matching the video's exact setup:
 #   - Plain Vanilla 1.12.2 + OptiFine HD U G5 as a JAR mod (NO Forge, NO Fabric, NO mod loader!)
 #   - Java 25 (auto-detected from PrismLauncher's java-runtime-epsilon)
-#   - 8 GB RAM (-Xms4G -Xmx8G) + -javaagent:.../build/flagent.jar
+#   - 8 GB RAM (-Xms4G -Xmx8G) + -javaagent:.../build/fpsagent.jar
 #   - Exact optimized options.txt & optionsof.txt
 #   - Pre-generated fpsvoid world ready to open immediately
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
-AGENT_JAR="$BUILD_DIR/flagent.jar"
+AGENT_JAR="$BUILD_DIR/fpsagent.jar"
 OF_MOD_JAR="$BUILD_DIR/OptiFine_1.12.2_HD_U_G5_MOD.jar"
 
 PRISM_DIR="${PRISM_DIR:-$HOME/.local/share/PrismLauncher}"
@@ -18,7 +18,7 @@ INST_DIR="$PRISM_DIR/instances/$INSTANCE_NAME"
 MC_DIR="$INST_DIR/minecraft"
 
 if [[ ! -f "$AGENT_JAR" || ! -f "$OF_MOD_JAR" ]]; then
-    echo "[prism] Running build.sh first to produce flagent.jar and OptiFine MOD jar..."
+    echo "[prism] Running build.sh first to produce fpsagent.jar and OptiFine MOD jar..."
     bash "$ROOT_DIR/build.sh"
 fi
 
@@ -120,11 +120,11 @@ MinecraftWinWidth=854
 MinecraftWinHeight=480
 LaunchMaximized=false
 name=$INSTANCE_NAME
-notes=Vanilla 1.12.2 + OptiFine HD U G5 (jar mod, no mod loader) + flagent (11 FPS patches). Open world 'fpsvoid' and press F1 or F3!
+notes=Vanilla 1.12.2 + OptiFine HD U G5 (jar mod, no mod loader) + fpsagent (11 FPS patches). Open world 'fpsvoid' and press F1 or F3!
 EOF
 
 echo ""
 echo "[prism] Instance '$INSTANCE_NAME' created successfully!"
 echo "        Restart or refresh Prism Launcher, launch '$INSTANCE_NAME', open 'fpsvoid', and press F1 or F3!"
 echo "        To toggle any patch in Prism Launcher, edit Instance -> Settings -> Java -> JVM arguments,"
-echo "        e.g. add -Dflagent.handShown=false for the strict hand-every-frame mode."
+echo "        e.g. add -Dfpsagent.handShown=false for the strict hand-every-frame mode."

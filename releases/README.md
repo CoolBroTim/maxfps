@@ -1,6 +1,6 @@
-# `flagent.jar` — MaxFPS Java Agent for Minecraft 1.12.2
+# `fpsagent.jar` — MaxFPS Java Agent for Minecraft 1.12.2
 
-Drop-in Java agent (`-javaagent:flagent.jar`) that applies **11 surgical bytecode performance patches** directly to **plain Vanilla Minecraft 1.12.2 (+ OptiFine HD U G5)** with **no Forge, no Fabric, and no mod loader**.
+Drop-in Java agent (`-javaagent:fpsagent.jar`) that applies **11 surgical bytecode performance patches** directly to **plain Vanilla Minecraft 1.12.2 (+ OptiFine HD U G5)** with **no Forge, no Fabric, and no mod loader**.
 
 Every patch can be switched ON or OFF individually via JVM flags for clean A/B benchmarking.
 
@@ -11,7 +11,7 @@ Every patch can be switched ON or OFF individually via JVM flags for clean A/B b
 - **Minecraft**: Vanilla `1.12.2`
 - **OptiFine**: `OptiFine 1.12.2 HD U G5` installed as a **jar mod** (no Forge / Fabric / LaunchWrapper)
 - **Java**: Java 8, 17, 21, or **Java 25** (recommended for best JIT throughput)
-  - On Linux with Java 11–25, `flagent.jar` **automatically patches** LWJGL 2's `liblwjgl64.so` (`SUNWprivate_1.1`) in `premain()` so Minecraft 1.12.2 runs out of the box on Java 25 without `LD_PRELOAD` or wrapper scripts.
+  - On Linux with Java 11–25, `fpsagent.jar` **automatically patches** LWJGL 2's `liblwjgl64.so` (`SUNWprivate_1.1`) in `premain()` so Minecraft 1.12.2 runs out of the box on Java 25 without `LD_PRELOAD` or wrapper scripts.
 
 ---
 
@@ -27,20 +27,20 @@ Every patch can be switched ON or OFF individually via JVM flags for clean A/B b
      ```
 4. In Prism Launcher: **Edit Instance → Version → Add to Minecraft.jar** → select `OptiFine_1.12.2_HD_U_G5_MOD.jar`.
 
-### Step 2: Configure Java & Add `flagent.jar`
+### Step 2: Configure Java & Add `fpsagent.jar`
 1. Go to **Edit Instance → Settings → Java**:
    - **Java installation**: Select **Java 25** (check *Skip Java compatibility checks* if prompted).
    - **Memory**: Minimum `4096 MB`, Maximum `8192 MB`.
-   - **JVM arguments** (replace `/path/to/flagent.jar` with where you saved `flagent.jar`):
+   - **JVM arguments** (replace `/path/to/fpsagent.jar` with where you saved `fpsagent.jar`):
 
    **On Java 17 / 21 / 25:**
    ```text
-   --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.desktop/sun.awt=ALL-UNNAMED --add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED -javaagent:/path/to/flagent.jar
+   --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.desktop/sun.awt=ALL-UNNAMED --add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED -javaagent:/path/to/fpsagent.jar
    ```
 
    **On Java 8:**
    ```text
-   -javaagent:/path/to/flagent.jar
+   -javaagent:/path/to/fpsagent.jar
    ```
 
 2. *(Linux + NVIDIA)* Optional: set environment variable `__GL_SYNC_TO_VBLANK=0` to ensure your driver does not force VSync.
@@ -87,7 +87,7 @@ Then press **F1** (for the headline FPS counter view) or **F3** (for Hard Mode w
 
 ## Toggling Patches & Options
 
-Pass any flag as `-Dflagent.<key>=<value>` in JVM arguments, or comma-separated in `-javaagent:/path/to/flagent.jar=key=val,key=val`:
+Pass any flag as `-Dfpsagent.<key>=<value>` in JVM arguments, or comma-separated in `-javaagent:/path/to/fpsagent.jar=key=val,key=val`:
 
 ### The 11 Core Patches (all `true` by default)
 | # | Flag | What it does |
@@ -121,13 +121,13 @@ Pass any flag as `-Dflagent.<key>=<value>` in JVM arguments, or comma-separated 
 ### Examples
 ```text
 # Strict F3 mode (hand rendered on every single frame)
--javaagent:/path/to/flagent.jar=handShown=false
+-javaagent:/path/to/fpsagent.jar=handShown=false
 
 # Vanilla baseline comparison (all 11 patches OFF, still logs FPS every 2s)
--javaagent:/path/to/flagent.jar=all=false,logFile=baseline.csv
+-javaagent:/path/to/fpsagent.jar=all=false,logFile=baseline.csv
 
 # Test without Patch 9 (single clock)
--javaagent:/path/to/flagent.jar=singleClock=false
+-javaagent:/path/to/fpsagent.jar=singleClock=false
 ```
 
 ---

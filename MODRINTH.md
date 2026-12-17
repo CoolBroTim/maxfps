@@ -1,13 +1,13 @@
 # Modrinth / CurseForge Project Listing Copy
 
-> Ready-to-paste metadata and description for publishing **MaxFPS (`flagent`)** on Modrinth, GitHub Releases, etc.
+> Ready-to-paste metadata and description for publishing **MaxFPS (`fpsagent`)** on Modrinth, GitHub Releases, etc.
 
 ---
 
 ## Project Metadata
 
-- **Name**: `MaxFPS (flagent)`
-- **Slug**: `maxfps-flagent`
+- **Name**: `MaxFPS (fpsagent)`
+- **Slug**: `maxfps-fpsagent`
 - **Summary** *(148 chars — fits Modrinth's 200-char limit)*:
   `Zero-mod-loader Java agent for Vanilla 1.12.2 (+ OptiFine HD U G5) with 11 toggleable ASM bytecode patches to push extreme FPS with F1 or F3 open.`
 - **Categories**: `Optimization`, `Utility`
@@ -20,19 +20,19 @@
 
 ## Full Description (Markdown — Copy Below This Line)
 
-# MaxFPS (`flagent`) — 11 Bytecode Performance Patches for Vanilla 1.12.2
+# MaxFPS (`fpsagent`) — 11 Bytecode Performance Patches for Vanilla 1.12.2
 
-**MaxFPS (`flagent.jar`)** is a lightweight, **zero-mod-loader Java agent** (`-javaagent:flagent.jar`) built for pushing maximum framerate in **plain Vanilla Minecraft 1.12.2 + OptiFine HD U G5** — with **no Forge, no Fabric, and no LaunchWrapper overhead**.
+**MaxFPS (`fpsagent.jar`)** is a lightweight, **zero-mod-loader Java agent** (`-javaagent:fpsagent.jar`) built for pushing maximum framerate in **plain Vanilla Minecraft 1.12.2 + OptiFine HD U G5** — with **no Forge, no Fabric, and no LaunchWrapper overhead**.
 
-Inspired by Waitlists's *"Breaking the Minecraft FPS record in under 24 hours"* and MCBYT's display-decoupler method, `flagent` patches obfuscated 1.12.2 classes in memory at startup using shaded OW2 ASM 9, keeps the full 3D world rendering on every single frame, and lets you switch every single patch ON or OFF individually for A/B testing.
+Inspired by Waitlists's *"Breaking the Minecraft FPS record in under 24 hours"* and MCBYT's display-decoupler method, `fpsagent` patches obfuscated 1.12.2 classes in memory at startup using shaded OW2 ASM 9, keeps the full 3D world rendering on every single frame, and lets you switch every single patch ON or OFF individually for A/B testing.
 
-> **Important:** `flagent.jar` is a **Java Agent** (not a Forge/Fabric mod). Do **not** drop it in `mods/` — pass it via `-javaagent:/path/to/flagent.jar` in your launcher's JVM arguments!
+> **Important:** `fpsagent.jar` is a **Java Agent** (not a Forge/Fabric mod). Do **not** drop it in `mods/` — pass it via `-javaagent:/path/to/fpsagent.jar` in your launcher's JVM arguments!
 
 ---
 
 ## The 11 Performance Patches
 
-Every patch is individually toggleable via `-Dflagent.<name>=true|false` or `-javaagent:flagent.jar=key=val,...`:
+Every patch is individually toggleable via `-Dfpsagent.<name>=true|false` or `-javaagent:fpsagent.jar=key=val,...`:
 
 1. **Display Decoupler (`decoupler`, `presentHz=60`)** — Renders the full 3D world as fast as possible while calling `Display.update()` at 60 Hz so buffer swaps don't choke frame times.
 2. **Sound Listener on Shown Frames (`sound`)** — Updates OpenAL listener position (`SoundHandler.setListener`) at 60 Hz instead of 200,000 times/sec.
@@ -48,10 +48,10 @@ Every patch is individually toggleable via `-Dflagent.<name>=true|false` or `-ja
 
 ### Hard Mode (F3 Debug Screen Open, No F1)
 - **HUD & F3 on Shown Frames (`hudShown=true`)**: Draws the hotbar, crosshair, toasts, and the entire F3 debug overlay on the 60 shown frames/sec while still rendering the full 3D world every frame.
-- **First-Person Hand Toggle (`handShown=true|false`)**: Draws the hand layer on shown frames by default, or pass `-Dflagent.handShown=false` for the **strict** version (hand rendered every single frame).
+- **First-Person Hand Toggle (`handShown=true|false`)**: Draws the hand layer on shown frames by default, or pass `-Dfpsagent.handShown=false` for the **strict** version (hand rendered every single frame).
 
 ### Built-in Java 25 Support on Linux
-Minecraft 1.12.2's LWJGL 2 native (`liblwjgl64.so`) normally crashes on Java 11–25 on Linux due to Java 8's removed `libjawt.so@SUNWprivate_1.1` symbol version. `flagent.jar` automatically strips that obsolete ELF version tag in `premain()` right before LWJGL loads — so plain Vanilla 1.12.2 + OptiFine runs cleanly on **Java 25** with zero `LD_PRELOAD` or wrapper hacks.
+Minecraft 1.12.2's LWJGL 2 native (`liblwjgl64.so`) normally crashes on Java 11–25 on Linux due to Java 8's removed `libjawt.so@SUNWprivate_1.1` symbol version. `fpsagent.jar` automatically strips that obsolete ELF version tag in `premain()` right before LWJGL loads — so plain Vanilla 1.12.2 + OptiFine runs cleanly on **Java 25** with zero `LD_PRELOAD` or wrapper hacks.
 
 ---
 
@@ -74,9 +74,9 @@ Minecraft 1.12.2's LWJGL 2 native (`liblwjgl64.so`) normally crashes on Java 11�
    - Choose **Java 25** (enable *Skip Java compatibility checks*) and set **4096–8192 MB** RAM.
    - Add to **JVM Arguments**:
      ```text
-     --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.desktop/sun.awt=ALL-UNNAMED --add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED -javaagent:/path/to/flagent.jar
+     --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.desktop/sun.awt=ALL-UNNAMED --add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED -javaagent:/path/to/fpsagent.jar
      ```
-     *(On Java 8, only `-javaagent:/path/to/flagent.jar` is needed.)*
+     *(On Java 8, only `-javaagent:/path/to/fpsagent.jar` is needed.)*
 4. Recommended OptiFine settings: **Render Distance 2**, **Graphics Fast**, **Smooth Lighting OFF**, **VSync OFF**, **Max Framerate Unlimited**, **VBOs ON**, **Fast Render ON**, **Fast Math ON**, **Render Regions ON**, **Smooth FPS OFF**, **Show GL Errors OFF**, **Sky / Stars / Sun & Moon OFF**, **Fog Fast (ON)**, all animations & particles **OFF**.
 
 ---
@@ -85,12 +85,12 @@ Minecraft 1.12.2's LWJGL 2 native (`liblwjgl64.so`) normally crashes on Java 11�
 
 Record runs with zero external screen-recorder CPU overhead:
 ```text
--Dflagent.logFile=/path/to/fps.csv
--Dflagent.logIntervalMs=2000
--Dflagent.screenshotPath=/path/to/final.png
--Dflagent.screenshotDelaySec=15
--Dflagent.handShown=false   # strict F3 hand-every-frame mode
--Dflagent.all=false         # disable all 11 patches for baseline comparison
+-Dfpsagent.logFile=/path/to/fps.csv
+-Dfpsagent.logIntervalMs=2000
+-Dfpsagent.screenshotPath=/path/to/final.png
+-Dfpsagent.screenshotDelaySec=15
+-Dfpsagent.handShown=false   # strict F3 hand-every-frame mode
+-Dfpsagent.all=false         # disable all 11 patches for baseline comparison
 ```
 
 The GitHub repository also includes the **void world generator** (`fpsvoid`), **pre-tuned `options.txt`/`optionsof.txt`**, **Prism Launcher auto-setup script**, **A/B patch ablation benchmark suite**, and **Java 25 JFR profiler runner**.
