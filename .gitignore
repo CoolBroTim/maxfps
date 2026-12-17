@@ -1,0 +1,10 @@
+build/
+benchmarks/
+profiles/
+logs/
+__pycache__/
+*.pyc
+*.log
+*.jfr
+*.csv
+*.png
